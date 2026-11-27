@@ -19,7 +19,7 @@ def tokenize(text: str):
     return re.findall(r"[a-z0-9]+", text.lower())
 
 def split_sentences(text: str):
-    return [s.strip() for s in re.split(r"(?<=[.!?])\\s+", text) if s.strip()]
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
 
 class QueryRequest(BaseModel):
     question: str = Field(min_length=3, max_length=2000)
