@@ -17,7 +17,7 @@ def tokenize(text: str):
     return re.findall(r"[a-z0-9]+", text.lower())
 
 def split_sentences(text: str):
-    return [s.strip() for s in re.split(r"(?<=[.!?])\\s+", text) if s.strip()]
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
 
 class QueryRequest(BaseModel):
     question: str = Field(min_length=3, max_length=2000)
@@ -112,10 +112,7 @@ def query(req: QueryRequest):
         return QueryResponse(answer=None, sources=[], scores=[], confidence=0.0)
     bm25_raw = state["bm25"].get_scores(q_tokens).tolist()
     bm25_norm = normalize(bm25_raw)
-    coverage = [
-        query_coverage(q_tokens, tokens)
-        for tokens in state["tokenized"]
-    ]
+    coverage = [query_coverage(q_tokens, tokens) for tokens in state["tokenized"]]
     hybrid = [0.72 * b + 0.28 * c for b, c in zip(bm25_norm, coverage)]
     order = sorted(range(len(hybrid)), key=lambda i: hybrid[i], reverse=True)
     best = hybrid[order[0]]
